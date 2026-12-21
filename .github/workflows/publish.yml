@@ -25,6 +25,10 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
+      # Publishing authenticates through npm's trusted publishing (OIDC) instead of a stored token,
+      # which needs npm 11.5.1 or later
+      - run: npm install -g npm@latest
+
       - run: npm ci
 
       - run: npm run lint
@@ -39,4 +43,3 @@ jobs:
       - run: npm publish --provenance --access public
         env:
           RELEASE_MODE: 'true'
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
