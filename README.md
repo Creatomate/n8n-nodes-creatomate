@@ -11,7 +11,7 @@ automation platform.
 
 ## Installation
 
-Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n
+Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management/) in the n8n
 community nodes documentation, and use `@creatomate/n8n-nodes-creatomate` as the package name.
 
 ## Operations
@@ -53,8 +53,9 @@ here, so you can fill it with data from earlier steps in your workflow.
 If a template has no fields to fill, open it in the editor, select an element, and enable **Dynamic** in the
 right-side property panel.
 
-Use **Map Automatically** when the incoming item already has keys matching the field names, so a
-spreadsheet row or a database record maps straight onto the template.
+Use **Map Automatically** when the incoming item already has a key for each field, named as the field
+appears in the list (a `Title` column fills the Title field), so a spreadsheet row or a database record maps
+straight onto the template.
 
 ### Waiting for the render
 
@@ -89,7 +90,7 @@ come back as `warnings` on the response.
 ## Resources
 
 - [Creatomate API documentation](https://creatomate.com/docs/api/quick-start/introduction)
-- [RenderScript reference](https://creatomate.com/docs/api/render-script/introduction)
+- [RenderScript reference](https://creatomate.com/docs/api/render-script/json-structure)
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 
 ## License

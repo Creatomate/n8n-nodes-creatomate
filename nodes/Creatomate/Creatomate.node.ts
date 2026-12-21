@@ -288,7 +288,7 @@ export class Creatomate implements INodeType {
 					},
 				},
 				description:
-					'The video or image to render, in Creatomate\'s RenderScript format. See <a href="https://creatomate.com/docs/api/render-script/introduction">the documentation</a>.',
+					'The video or image to render, in Creatomate\'s RenderScript format. See <a href="https://creatomate.com/docs/fundamentals/getting-started/what-is-render-script">the documentation</a>.',
 			},
 			{
 				displayName: 'Wait for Completion',
@@ -492,7 +492,7 @@ export class Creatomate implements INodeType {
 					},
 				},
 				description:
-					'The design of the template, in Creatomate\'s RenderScript format. See <a href="https://creatomate.com/docs/api/render-script/introduction">the documentation</a>.',
+					'The design of the template, in Creatomate\'s RenderScript format. See <a href="https://creatomate.com/docs/fundamentals/getting-started/what-is-render-script">the documentation</a>.',
 			},
 			{
 				displayName: 'Tags',
@@ -828,8 +828,15 @@ export class Creatomate implements INodeType {
 							) as ResourceMapperField[];
 
 							for (const field of schema) {
-								if (Object.prototype.hasOwnProperty.call(items[itemIndex].json, field.id)) {
-									modifications[field.id] = items[itemIndex].json[field.id];
+								// The list shows a field by its element name ("Title") while its id carries the
+								// property ("Title.text"), so a key named after either one fills it
+								const key = [field.id, field.displayName].find(
+									(candidate) =>
+										candidate !== undefined &&
+										Object.prototype.hasOwnProperty.call(items[itemIndex].json, candidate),
+								);
+								if (key !== undefined) {
+									modifications[field.id] = items[itemIndex].json[key];
 								}
 							}
 						} else {

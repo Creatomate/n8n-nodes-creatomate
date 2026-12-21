@@ -119,6 +119,47 @@ test('automatic mapping only passes on keys the template knows', async () => {
 	assert.equal(result[0][0].json.status, 'planned');
 });
 
+test('automatic mapping also matches a key named after the field as the list shows it', async () => {
+	const { context, calls } = makeContext({
+		items: [{ json: { Title: 'Your year, Sam', Photo: 'https://example.com/team.jpg', Badge: '#ff0000' } }],
+		params: {
+			...templateParams,
+			'modifications.mappingMode': 'autoMapInputData',
+			'modifications.schema': [
+				{ id: 'Title.text', displayName: 'Title' },
+				{ id: 'Photo.source', displayName: 'Photo' },
+				{ id: 'Badge.fill_color', displayName: 'Badge – Fill Color' },
+			],
+			waitForCompletion: false,
+		},
+		responses: [{ statusCode: 202, body: { id: 'render-2c', status: 'planned' } }],
+	});
+
+	await node.execute.call(context);
+
+	assert.deepEqual(calls[0].options.body.modifications, {
+		'Title.text': 'Your year, Sam',
+		'Photo.source': 'https://example.com/team.jpg',
+	});
+});
+
+test('automatic mapping prefers the field id when the row carries both keys', async () => {
+	const { context, calls } = makeContext({
+		items: [{ json: { 'Title.text': 'By id', Title: 'By name' } }],
+		params: {
+			...templateParams,
+			'modifications.mappingMode': 'autoMapInputData',
+			'modifications.schema': [{ id: 'Title.text', displayName: 'Title' }],
+			waitForCompletion: false,
+		},
+		responses: [{ statusCode: 202, body: { id: 'render-2d', status: 'planned' } }],
+	});
+
+	await node.execute.call(context);
+
+	assert.deepEqual(calls[0].options.body.modifications, { 'Title.text': 'By id' });
+});
+
 // An element can be named anything, including after a member of Object.prototype, which an
 // `in` check would match on a row that never carried that key
 test('automatic mapping ignores prototype members the row does not carry', async () => {
