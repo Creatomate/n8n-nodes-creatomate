@@ -11,8 +11,8 @@ export class CreatomateApi implements ICredentialType {
 
 	displayName = 'Creatomate API';
 
-	// Same icon for both themes
-	icon: Icon = 'file:../icons/creatomate.svg';
+	// Identical files, as on the node
+	icon: Icon = { light: 'file:../icons/creatomate.svg', dark: 'file:../icons/creatomate.dark.svg' };
 
 	documentationUrl = 'https://creatomate.com/docs/api/reference/where-can-i-find-my-api-key';
 

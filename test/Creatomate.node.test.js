@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { NodeHelpers } = require('n8n-workflow');
 
 const { Creatomate } = require('../dist/nodes/Creatomate/Creatomate.node.js');
 
@@ -574,6 +575,62 @@ test('a template is created from name, source, and tags', async () => {
 	});
 	assert.equal(result[0][0].json.id, 'tmpl-9');
 	assert.deepEqual(result[0][0].pairedItem, { item: 0 });
+});
+
+// Tags moved into Additional Fields after 1.0.2; workflows saved before that keep them at the top level
+test('a template takes its tags from Additional Fields, over the old top-level value', async () => {
+	const create = async (params) => {
+		const { context, calls } = makeContext({
+			params: {
+				resource: 'template',
+				operation: 'create',
+				name: 'My template',
+				source: '{"output_format":"mp4","elements":[]}',
+				...params,
+			},
+			responses: [{ statusCode: 200, body: { id: 'tmpl-9' } }],
+		});
+		await node.execute.call(context);
+		return calls[0].options.body.tags;
+	};
+
+	assert.deepEqual(await create({ additionalFields: { tags: 'social, promo' } }), ['social', 'promo']);
+	assert.deepEqual(await create({ additionalFields: { tags: 'new' }, tags: 'old' }), ['new']);
+	assert.equal(await create({ additionalFields: { tags: '' }, tags: 'old' }), undefined);
+	assert.equal(await create({ additionalFields: {} }), undefined);
+});
+
+test('tags and other values saved by an earlier version survive loading', () => {
+	const { properties } = node.description;
+	const load = (saved) =>
+		NodeHelpers.getNodeParameters(properties, saved, true, false, { typeVersion: 1 }, node.description);
+
+	const template = load({ resource: 'template', operation: 'create', name: 'A', tags: 'social' });
+	assert.equal(template.tags, 'social');
+
+	// n8n leaves values equal to the default out of a saved workflow
+	const render = load({ templateId: { mode: 'id', value: 'tmpl-1' } });
+	assert.equal(render.renderFrom, 'template');
+	assert.equal(render.waitForCompletion, true);
+	assert.equal(load({ waitForCompletion: false }).waitForCompletion, false);
+});
+
+test('the fields marked as required never block a node that was valid before', () => {
+	const { properties } = node.description;
+	const parameters = NodeHelpers.getNodeParameters(
+		properties,
+		{ templateId: { mode: 'id', value: '4b6e8f42-c58a-4c2f-9e2f-2b4e6a7f9c31' } },
+		true,
+		false,
+		{ typeVersion: 1 },
+		node.description,
+	);
+	const issues = NodeHelpers.getNodeParametersIssues(
+		properties,
+		{ typeVersion: 1, parameters },
+		node.description,
+	);
+	assert.equal(issues, null);
 });
 
 test('get many templates emits one item per template and filters by tags', async () => {

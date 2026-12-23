@@ -62,8 +62,8 @@ export class Creatomate implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Creatomate',
 		name: 'creatomate',
-		// Same icon for both themes; the logo colours do not change between them
-		icon: 'file:../../icons/creatomate.svg',
+		// The two files are identical: the logo works on both themes, but n8n's linter wants two
+		icon: { light: 'file:../../icons/creatomate.svg', dark: 'file:../../icons/creatomate.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
@@ -173,6 +173,7 @@ export class Creatomate implements INodeType {
 				name: 'renderFrom',
 				type: 'options',
 				noDataExpression: true,
+				required: true,
 				displayOptions: {
 					show: {
 						resource: ['render'],
@@ -240,6 +241,7 @@ export class Creatomate implements INodeType {
 				name: 'modifications',
 				type: 'resourceMapper',
 				noDataExpression: true,
+				required: true,
 				default: {
 					mappingMode: 'defineBelow',
 					value: null,
@@ -295,6 +297,7 @@ export class Creatomate implements INodeType {
 				name: 'waitForCompletion',
 				type: 'boolean',
 				default: true,
+				required: true,
 				displayOptions: {
 					show: {
 						resource: ['render'],
@@ -495,9 +498,33 @@ export class Creatomate implements INodeType {
 					'The design of the template, in Creatomate\'s RenderScript format. See <a href="https://creatomate.com/docs/fundamentals/getting-started/what-is-render-script">the documentation</a>.',
 			},
 			{
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'collection',
+				placeholder: 'Add field',
+				default: {},
+				displayOptions: {
+					show: {
+						resource: ['template'],
+						operation: ['create'],
+					},
+				},
+				options: [
+					{
+						displayName: 'Tags',
+						name: 'tags',
+						type: 'string',
+						default: '',
+						description: 'Comma-separated list of tags to assign to the template',
+					},
+				],
+			},
+			{
+				// Where Tags lived up to 1.0.2. n8n drops saved values it has no property for, so
+				// removing this would lose the tags of existing workflows
 				displayName: 'Tags',
 				name: 'tags',
-				type: 'string',
+				type: 'hidden',
 				default: '',
 				displayOptions: {
 					show: {
@@ -505,7 +532,6 @@ export class Creatomate implements INodeType {
 						operation: ['create'],
 					},
 				},
-				description: 'Comma-separated list of tags to assign to the template',
 			},
 			{
 				displayName: 'Return All',
@@ -672,7 +698,15 @@ export class Creatomate implements INodeType {
 									: rawSource,
 						};
 
-						const tags = (this.getNodeParameter('tags', itemIndex, '') as string)
+						const additionalFields = this.getNodeParameter(
+							'additionalFields',
+							itemIndex,
+							{},
+						) as IDataObject;
+
+						const tags = (
+							(additionalFields.tags ?? this.getNodeParameter('tags', itemIndex, '')) as string
+						)
 							.split(',')
 							.map((tag) => tag.trim())
 							.filter((tag) => tag.length > 0);
